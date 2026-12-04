@@ -94,9 +94,61 @@ What you see on the feed:
 
 ### 2. Get a free Gemini API key
 
+Pick one of the two ways.
+
+**Option A: on the website**
+
 1. Open https://aistudio.google.com/apikey and sign in with your Google account.
 2. Press **Create API key**. Accept the terms if asked.
 3. Copy the key. It starts with `AIza`.
+
+**Option B: with the Google Cloud CLI**
+
+1. Install the CLI from https://cloud.google.com/sdk/docs/install.
+
+2. Sign in:
+
+   ```
+   gcloud auth login
+   ```
+
+3. Create a project. The id must be unique, so add your own number:
+
+   ```
+   gcloud projects create zero-spoiler-12345 --name="Zero Spoiler"
+   ```
+
+4. Make it the active project:
+
+   ```
+   gcloud config set project zero-spoiler-12345
+   ```
+
+5. Turn on the Gemini API and the API key service:
+
+   ```
+   gcloud services enable generativelanguage.googleapis.com apikeys.googleapis.com
+   ```
+
+6. Create a key that only works for the Gemini API:
+
+   ```
+   gcloud services api-keys create --display-name="zero-spoiler" --api-target=service=generativelanguage.googleapis.com
+   ```
+
+7. Find the key's name:
+
+   ```
+   gcloud services api-keys list --format="value(name)"
+   ```
+
+8. Show the key, using the name from step 7:
+
+   ```
+   gcloud services api-keys get-key-string <name-from-step-7> --format="value(keyString)"
+   ```
+
+Do not link a billing account to this project. Without billing it stays on the free tier; with billing, Gemini asks for prepaid credit and refuses requests until you add some.
 
 The free tier needs no credit card. Keep the key private: do not commit it, post it or share screenshots of it. On the free tier Google may use what is sent to improve its products.
 
