@@ -1,0 +1,22 @@
+:root, :host {
+  --color-background: #000000;
+  --color-surface: #111113;
+  --color-surface-raised: #1A1A1D;
+  --color-border: #26262B;
+  --color-text: #F2F2F3;
+  --color-text-secondary: #A1A1AA;
+  --color-primary: #FFFFFF;
+  --color-on-primary: #000000;
+  --color-danger: #F87171;
+  --color-warning: #F5A524;
+  --color-safe: #4ADE80;
+  --color-off: #71717A;
+  --corner-radius: 10px;
+  --corner-radius-large: 14px;
+  --font-text: "Geist", "Zero Spoiler Geist";
+  --font-numbers: "Geist Mono";
+  --speed-fast: 120ms;
+  --speed-normal: 200ms;
+  --easing-out: cubic-bezier(.2, .8, .2, 1);
+  --easing-pop: cubic-bezier(.34, 1.56, .64, 1);
+}
