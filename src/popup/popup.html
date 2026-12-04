@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Zero Spoiler</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<div class="popup" id="popup" data-loading>
+
+  <section class="screen" id="welcome-screen" aria-label="First run">
+    <div class="screen-body welcome">
+      <span class="badge welcome-badge color-safe"><span data-icon="shield-check" data-icon-size="34"></span></span>
+      <div>
+        <h1 class="welcome-title">Zero Spoiler</h1>
+        <p class="welcome-text">Hides leaks and spoilers of the films you care about, on X and Instagram.</p>
+      </div>
+      <div class="field welcome-field">
+        <label class="field-label" for="api-key-input"><span data-icon="key" data-icon-size="18"></span>Your free Gemini key</label>
+        <input class="text-input" id="api-key-input" type="password" placeholder="Paste key here" autocomplete="off">
+        <span class="field-hint" id="api-key-message">Stored only in this browser.</span>
+      </div>
+      <a class="external-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">How to get a free key<span data-icon="external-link" data-icon-size="14"></span></a>
+      <button class="button button-primary full-width" id="start-button">Start</button>
+    </div>
+  </section>
+
+  <section class="screen" id="home-screen" aria-label="Home">
+    <div class="screen-header">
+      <svg class="icon home-shield" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3l7 3v5.5c0 4.6-3 7.9-7 9.5-4-1.6-7-4.9-7-9.5V6l7-3z" fill="currentColor" opacity=".28" stroke="none"></path>
+        <path d="M12 3l7 3v5.5c0 4.6-3 7.9-7 9.5-4-1.6-7-4.9-7-9.5V6l7-3z"></path>
+        <path class="shield-check-mark" d="M9 12l2.2 2.2L15.5 10" pathLength="1"></path>
+        <path class="shield-slash-mark" d="M5 5l14 14" pathLength="1"></path>
+      </svg>
+      <div class="screen-title">Zero Spoiler</div>
+      <button class="toggle-switch" role="switch" aria-checked="true" aria-label="Protection on or off" id="enabled-switch">
+        <span class="toggle-track"><span class="toggle-knob"></span></span>
+      </button>
+    </div>
+    <div class="screen-body">
+      <div class="status-box"><span class="status-dot"></span><span id="status-text">Loading…</span></div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-top"><div class="stat-number number" id="stat-checked">0</div><span data-icon="scan-eye" data-icon-size="20" data-icon-class="color-secondary"></span></div>
+          <div class="stat-label">Checked today</div>
+          <div class="stat-skeleton"></div>
+        </div>
+        <div class="stat">
+          <div class="stat-top"><div class="stat-number number color-danger" id="stat-hidden">0</div><span data-icon="eye-off" data-icon-size="20" data-icon-class="color-danger"></span></div>
+          <div class="stat-label">Hidden</div>
+          <div class="stat-skeleton"></div>
+        </div>
+        <div class="stat">
+          <div class="stat-top"><div class="stat-number number" id="stat-ai">0</div><span data-icon="sparkle" data-icon-size="20" data-icon-class="color-secondary"></span></div>
+          <div class="stat-label">Sent to AI</div>
+          <div class="stat-skeleton"></div>
+        </div>
+      </div>
+
+      <div class="quota">
+        <div class="quota-row">
+          <span class="quota-label"><span data-icon="gauge" data-icon-size="16" data-icon-class="color-secondary"></span>Free AI checks today</span>
+          <span class="color-secondary number" id="quota-text">0 / 10,000</span>
+        </div>
+        <div class="quota-bar"><div class="quota-fill" id="quota-fill"></div></div>
+      </div>
+
+      <div class="group">
+        <div class="section-label">Protected titles</div>
+        <ul class="list" id="title-list"></ul>
+      </div>
+
+      <div class="group" id="recent-group">
+        <div class="section-label">Recently hidden</div>
+        <ul class="list" id="recent-list"></ul>
+      </div>
+    </div>
+    <div class="screen-footer">
+      <button class="button" id="pause-button"><span data-icon="pause" data-icon-size="16"></span><span id="pause-button-text">Pause on this site</span></button>
+      <button class="link-button" id="change-key-button"><span data-icon="key" data-icon-size="16"></span>Change key</button>
+    </div>
+  </section>
+
+  <section class="screen" id="title-screen" aria-label="Title">
+    <div class="screen-header screen-header-with-back">
+      <button class="icon-button" id="back-button" aria-label="Back"><span data-icon="chevron-left" data-icon-size="22"></span></button>
+      <div class="screen-title" id="title-screen-heading">New title</div>
+      <button class="icon-button icon-button-danger" id="remove-title-button" aria-label="Remove this title"><span data-icon="trash" data-icon-size="20"></span></button>
+    </div>
+    <div class="screen-body">
+
+      <div class="search-part" id="search-part">
+        <div class="field">
+          <label class="field-label" for="search-input"><span data-icon="clapper" data-icon-size="18"></span>Which film or series?</label>
+          <div class="search-row">
+            <input class="text-input" id="search-input" placeholder="e.g. Avengers Doomsday" autocomplete="off">
+            <button class="button button-primary" id="search-button"><span data-icon="sparkle" data-icon-size="16"></span>Fill with AI</button>
+          </div>
+        </div>
+        <ul class="list" id="search-results" hidden></ul>
+        <ol class="progress-steps" id="research-progress" hidden>
+          <li data-step="reading">Reading Wikipedia</li>
+          <li data-step="writing">Writing the profile</li>
+          <li data-step="checking">Double-checking</li>
+        </ol>
+        <p class="field-error" id="research-error" hidden></p>
+        <button class="link-button" id="fill-by-hand-button">Fill in by hand instead</button>
+      </div>
+
+      <div class="title-form" id="title-form" hidden>
+        <div class="field">
+          <label class="field-label" for="name-input"><span data-icon="clapper" data-icon-size="18"></span>Title</label>
+          <input class="text-input" id="name-input">
+        </div>
+        <div class="field">
+          <label class="field-label" for="other-names-input"><span data-icon="hashtag" data-icon-size="18"></span>Other names and hashtags</label>
+          <textarea class="text-input" id="other-names-input" rows="2"></textarea>
+          <span class="field-hint">Separate with commas.</span>
+        </div>
+        <div class="field">
+          <label class="field-label" for="cast-input"><span data-icon="people" data-icon-size="18"></span>Characters and cast</label>
+          <textarea class="text-input" id="cast-input" rows="3"></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label" for="user-spoilers-input"><span data-icon="lock" data-icon-size="18" data-icon-class="color-warning"></span>Secret spoilers</label>
+          <p class="spoiler-info" id="ai-spoiler-info"></p>
+          <textarea class="text-input" id="user-spoilers-input" rows="2" placeholder="Add your own, one per line"></textarea>
+          <span class="field-hint">Posts that give these away in any wording get hidden.</span>
+        </div>
+
+        <details class="more-section">
+          <summary><span data-icon="sliders" data-icon-size="18"></span>More: words and pictures<span data-icon="chevron-right" data-icon-size="18" data-icon-class="more-arrow"></span></summary>
+          <div class="more-body">
+            <div class="field">
+              <label class="field-label" for="leak-words-input"><span data-icon="download-alert" data-icon-size="18" data-icon-class="color-danger"></span>Leak words</label>
+              <textarea class="text-input" id="leak-words-input" rows="3"></textarea>
+              <span class="field-hint">Posts with these words get checked. Separate with commas.</span>
+            </div>
+            <div class="field">
+              <label class="field-label" for="spoiler-words-input"><span data-icon="speech-alert" data-icon-size="18" data-icon-class="color-warning"></span>Spoiler words</label>
+              <textarea class="text-input" id="spoiler-words-input" rows="3"></textarea>
+              <span class="field-hint">Posts with these words get checked. Separate with commas.</span>
+            </div>
+            <div class="field">
+              <span class="field-label"><span data-icon="image" data-icon-size="18"></span>Reference stills</span>
+              <span class="field-hint">Help catch screenshots with no caption.</span>
+              <div class="thumbnails" id="stills-list"></div>
+            </div>
+            <div class="field">
+              <span class="field-label"><span data-icon="ticket" data-icon-size="18"></span>Approved promo</span>
+              <span class="field-hint">Official posters and trailers stay visible.</span>
+              <div class="thumbnails" id="promos-list"></div>
+            </div>
+          </div>
+        </details>
+
+        <p class="field-error" id="title-errors" hidden></p>
+      </div>
+    </div>
+    <div class="screen-footer">
+      <button class="button button-primary" id="save-title-button" disabled><span data-icon="check" data-icon-size="16"></span>Save</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status"><span data-icon="check" data-icon-size="14"></span><span id="toast-text">Saved</span></div>
+</div>
+<script src="popup.js"></script>
+</body>
+</html>
