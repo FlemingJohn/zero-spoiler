@@ -1,0 +1,26 @@
+{
+  "name": "zero-spoiler",
+  "version": "0.1.0",
+  "description": "Chrome extension that hides leaks and spoilers of the films you care about on X and Instagram.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "icons": "node scripts/export-icons.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/run-tests.mjs",
+    "check": "npm run typecheck && npm test && npm run build",
+    "live-check": "node scripts/live-check.mjs",
+    "docs-images": "node scripts/render-docs-images.mjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/chrome": "^0.3.9",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "geist": "^1.9.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
