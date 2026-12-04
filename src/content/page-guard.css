@@ -1,0 +1,32 @@
+[data-zero-spoiler-kind="media"][data-zero-spoiler-state="checking"] > :not(.zero-spoiler-overlay-host),
+[data-zero-spoiler-kind="media"][data-zero-spoiler-state="hidden"] > :not(.zero-spoiler-overlay-host),
+[data-zero-spoiler-kind="media"][data-zero-spoiler-state="failed"] > :not(.zero-spoiler-overlay-host) {
+  filter: blur(40px) brightness(.35) !important;
+}
+
+[data-zero-spoiler-kind="text"][data-zero-spoiler-state="checking"] > :not(.zero-spoiler-overlay-host),
+[data-zero-spoiler-kind="text"][data-zero-spoiler-state="hidden"] > :not(.zero-spoiler-overlay-host),
+[data-zero-spoiler-kind="text"][data-zero-spoiler-state="failed"] > :not(.zero-spoiler-overlay-host) {
+  visibility: hidden !important;
+}
+
+[data-zero-spoiler-kind="text"][data-zero-spoiler-state="checking"] {
+  min-height: 44px !important;
+}
+
+[data-zero-spoiler-kind="text"][data-zero-spoiler-state="hidden"],
+[data-zero-spoiler-kind="text"][data-zero-spoiler-state="failed"] {
+  min-height: 88px !important;
+}
+
+.zero-spoiler-overlay-host {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 3 !important;
+  display: block !important;
+  border-radius: inherit !important;
+}
+
+[data-zero-spoiler-state="shown"] > .zero-spoiler-overlay-host {
+  display: none !important;
+}
