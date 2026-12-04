@@ -2,103 +2,170 @@
 
 # Zero Spoiler
 
-Chrome extension that hides leaks and spoilers of the films and series you choose, on X and Instagram.
+**Scroll X and Instagram without seeing a single leak or spoiler of the films you are waiting for.**
 
-You type a film's name. Zero Spoiler reads about it on Wikipedia, builds a profile with AI, and then checks posts as you scroll. Leaked footage, download links and spoilers of your titles are covered. Hype, reviews and official promo stay visible.
+Type a film's name once. Zero Spoiler learns everything about it, then quietly covers leaked footage, download links and spoilers before they reach your screen, while hype, reviews and official trailers stay visible.
 
-## Install
+## Problem
 
-```
-npm install
-npm run build
-```
+- **Leaks spread in hours.** Cam recordings, pirated clips and "full movie" links of new releases flood X and Instagram, often before the film is even out.
+- **Spoilers do not name the film.** "Can't believe the dad was behind everything" gives the twist away without a title, a hashtag or a keyword to mute.
+- **Muting words is not enough.** Mute lists miss screenshots with no caption, posts in other languages, nicknames, character names and new slang.
+- **Fans have to stay off social media** until they have watched the film.
 
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Load unpacked** and pick the `dist` folder (or a copy of it, such as `Downloads\zero-spoiler`).
-3. Pin the Zero Spoiler icon from the puzzle-piece menu.
+## Solution
 
-After changing code, run `npm run build` again and press the reload button on the extension card.
+Zero Spoiler is a Chrome extension that reads each post the way a careful friend would, and only for the titles you choose.
 
-## First use
+- **One name is enough.** Type the film; Zero Spoiler reads its Wikipedia article and an AI builds a profile: other names in other languages, hashtags, cast, the secret plot points, and the leak and spoiler slang people use for it.
+- **Checks before you see.** Posts are checked about one screen ahead, so leaks are covered before you scroll to them.
+- **Understands meaning, not keywords.** Gemini's Decisions AI judges the text and images of each post: is it about your title, is it a leak or a spoiler, does it reveal the plot?
+- **Hides only what matters.** Leaked footage, download links and spoilers of your titles are covered. Hype, reviews and official promo stay visible.
+- **Honest when unsure.** If a check fails, the post stays covered with the reason and a **Retry** button.
+- **Free.** Runs on the Gemini free tier with your own key.
 
-![How to use Zero Spoiler](docs/images/how-to-use.png)
-
-1. Click the icon and paste your free Gemini key from https://aistudio.google.com/apikey. The key is checked with Google before it is saved, and it is stored only in this browser.
-2. Press **Add your first title**, type a film or series name and press **Fill with AI**.
-3. Pick the right Wikipedia match. In a few seconds the profile is filled in: other names (including other-language titles), hashtags, cast, leak words and spoiler words.
-4. Check or edit the fields and press **Save**.
-
-The AI's secret spoilers are never shown to you, only how many were added. You can add your own spoiler lines.
-
-## What you see on X and Instagram
+What you see on the feed:
 
 | State | Looks like | Buttons |
 |---|---|---|
 | Checking | Shimmering skeleton over the image or text | none |
-| Leak hidden | Black cover, red film or download icon, "Leaked footage hidden" or "Download link hidden" | **Show anyway**, **Not a leak** |
-| Spoiler hidden | Black cover or text bars, amber speech-bubble icon, "Spoiler hidden" | **Show anyway** / **Reveal**, **Not a leak** / **Not a spoiler** |
-| Couldn't check | Black cover, amber warning icon and the reason (for example a quota error) | **Retry**, **Show anyway** |
+| Leak hidden | Black cover, red film or download icon | **Show anyway**, **Not a leak** |
+| Spoiler hidden | Black cover or text bars, amber speech-bubble icon | **Reveal**, **Not a spoiler** |
+| Couldn't check | Amber warning with the reason | **Retry**, **Show anyway** |
 | Safe | The post, unchanged | none |
 
-Posts are checked about 1,500 px before they reach the screen, so most are already decided when you scroll to them. **Not a leak** is remembered for that post until Chrome is closed, and saved as feedback.
-
-## The popup
-
-| Screen | What it does |
-|---|---|
-| First run | Paste the Gemini key |
-| Home | On/off switch, today's counts, free quota bar, your titles, recently hidden posts, **Pause on this site**, **Change key** |
-| Title | **Fill with AI**, edit names, cast, your own spoilers, leak and spoiler words, reference stills and approved promo images |
-
-Today's counts:
-
-| Tile | Counts |
-|---|---|
-| Checked today | Posts the background finished deciding today. Posts decided on the page without the AI, posts answered from the cache and failed checks are not counted yet. |
-| Hidden | Posts hidden as a leak, download link or spoiler |
-| Sent to AI | Posts checked by the Decisions API; this is what uses your free quota |
-
-The quota bar compares **Sent to AI** with the free tier's 10,000 checks a day. Google does not report the real remaining quota, so this number is for guidance.
-
-## How it works
+## Architecture
 
 ![How Zero Spoiler works](docs/images/architecture.png)
 
-## How a post is decided
+**A · Adding a title**
 
-1. **Page guard (free, instant).** Reads the post's text, images and video poster. A post goes to the AI only if its text names one of your titles (title, other names, hashtags, cast), contains one of the title's leak or spoiler words, or has an image or video. Everything else is shown right away.
-2. **Cache.** A post decided before (refresh, repost, scrolling back) is answered instantly until Chrome is closed (at most 7 days). Editing or removing a title clears the cache.
-3. **Decisions API.** One request per post with three choice questions:
+1. The popup sends the film's Wikipedia page to the background.
+2. Wikipedia provides the summary, plot, cast and other-language titles.
+3. `gemini-3.5-flash-lite` writes the profile as strict JSON.
+4. `gemini-decision-1` answers a yes/no choice for every other name, hashtag and spoiler, and drops the ones it rejects (for example `#MCU` for a single Marvel film).
+
+**B · Scrolling the feed**
+
+1. The page guard finds each post on X or Instagram and reads its text, images and video poster.
+2. A free local check decides which posts need the AI: posts that name your title, use its leak or spoiler words, or contain media. Everything else is shown right away.
+3. `gemini-decision-1` answers three choice questions for the post:
    - `which_title`: one of your titles, or `none`
    - `content_type`: `leaked_footage`, `piracy_link`, `spoiler`, `official_promo`, `discussion` or `unrelated`
    - `plot_reveal`: `reveals_plot` or `no_plot_reveal`
-4. **Rule.** Hide when the post is about one of your titles and the AI chose a leak (`leaked_footage`, `piracy_link`) or a spoiler (`spoiler`, `reveals_plot`). Otherwise show. The decision uses the AI's choices; the percentage on the cover is information only.
+4. The post is hidden when it is about your title and the AI chose a leak or a spoiler; otherwise it is shown. Decisions are cached, so a post seen again is instant.
 
-Sent to the AI with each check: the post text (up to 1,000 characters), up to 2 images resized to 768 px, and your title profiles including secret spoilers. Reference stills and promo images are added only when the post has an image and its text names no title.
+| Part | Folder | Job |
+|---|---|---|
+| Popup | `src/popup` | First run, home and title screens |
+| Page guard | `src/content` | Finds posts, covers them while checking, hides or shows them |
+| Background | `src/background` | Title research, post checks, AI clients, storage, request queue, cache |
+| Domain | `src/domain` | Entities, questions and the hide rule; no Chrome code |
+| Infra | `src/infra` | Chrome storage, messaging and HTTP |
+| UI kit | `src/ui` | Icons, skeletons and the black theme |
 
-## How a title profile is built
+## Tech stack
 
-1. **Wikipedia search** finds the page you mean (films and series first).
-2. **Wikipedia article** gives the summary, plot, cast and other-language titles (first 20,000 characters, plot and cast first).
-3. **`gemini-3.5-flash-lite`** writes the profile as strict JSON: name, year, status, other names, hashtags, cast, spoilers, leak words and spoiler words, in English and the title's own languages.
-4. **`gemini-decision-1`** asks a yes/no choice for every other name, hashtag and spoiler, and drops the ones it rejects (for example `#MCU` for one Marvel film).
+| Area | Technology |
+|---|---|
+| Platform | Chrome Extension, Manifest V3 (service worker, content script, popup) |
+| Language | TypeScript (strict) |
+| Build | esbuild |
+| Tests | Vitest |
+| Post decisions | Gemini Decisions API, `gemini-decision-1` |
+| Profile writing | Gemini API, `gemini-3.5-flash-lite` with a JSON schema |
+| Film facts | Wikipedia API (no key needed) |
+| UI | Plain DOM, Shadow DOM overlays, SVG icons and skeletons, CSS animations |
+| Font | Geist and Geist Mono |
+| Images | resvg (toolbar icons and README images) |
 
-## No fallbacks
+## Local setup
 
-When something goes wrong, Zero Spoiler says so instead of guessing:
+![How to use Zero Spoiler](docs/images/how-to-use.png)
 
-- AI error, quota error, missing key, failed image download or extension not responding: the post stays covered with **Couldn't check** and a **Retry** button. Failed checks are never cached.
-- Incomplete or invalid AI answers are rejected with a message naming what is missing.
-- If the profile writer or the profile check fails, **Fill with AI** shows the error and nothing is saved.
-- Only one writer model is used; there is no second model to fall back to.
+### 1. What you need
 
-Retries on 429 and 503 repeat the same request; they are not a fallback.
+| Tool | Version | Get it |
+|---|---|---|
+| Google Chrome | Any recent version | https://www.google.com/chrome |
+| Node.js (includes npm) | 22 or newer | https://nodejs.org |
+| Git | Any recent version | https://git-scm.com |
+| Google account | For the free Gemini key | https://accounts.google.com |
 
-## Commands
+### 2. Get a free Gemini API key
+
+1. Open https://aistudio.google.com/apikey and sign in with your Google account.
+2. Press **Create API key**. Accept the terms if asked.
+3. Copy the key. It starts with `AIza`.
+
+The free tier needs no credit card. Keep the key private: do not commit it, post it or share screenshots of it. On the free tier Google may use what is sent to improve its products.
+
+### 3. Get the code and install
+
+```
+git clone <repository-url>
+cd zero-spoiler
+npm install
+```
+
+### 4. Generate the extension
+
+```
+npm run build
+```
+
+This creates the `dist/` folder. That folder is the Chrome extension:
+
+```
+dist/
+├─ manifest.json
+├─ background.js        AI checks and title research
+├─ content.js           page guard for X and Instagram
+├─ content.css
+├─ popup/               popup.html, popup.js, popup.css
+├─ fonts/               Geist, Geist Mono
+└─ icons/               16, 32, 48 and 128 px
+```
+
+### 5. Load it in Chrome
+
+1. Open `chrome://extensions`.
+2. Turn on **Developer mode** (top right).
+3. Press **Load unpacked** and pick the `dist` folder.
+4. Open the puzzle-piece menu in the toolbar and pin **Zero Spoiler**.
+
+### 6. Connect your key
+
+Click the Zero Spoiler icon, paste your key into **Your free Gemini key** and press **Start**. The key is tested with Google before it is saved, and it is stored only in this browser.
+
+### 7. Add your first title
+
+1. Press **Add your first title**.
+2. Type a film or series name and press **Fill with AI**.
+3. Pick the right Wikipedia match. In a few seconds the profile is filled in.
+4. Check or edit the fields and press **Save**.
+
+The AI's secret spoilers are never shown to you, only how many were added. You can add your own spoiler lines.
+
+### 8. Use it
+
+Open X or Instagram and scroll.
+
+### Updating
+
+```
+git pull
+npm install
+npm run build
+```
+
+Then press the reload button on the Zero Spoiler card in `chrome://extensions` and refresh your X or Instagram tabs.
+
+### Commands
 
 | Command | What it does |
 |---|---|
-| `npm run build` | Builds the extension into `dist/` |
+| `npm run build` | Generates the extension into `dist/` |
 | `npm run watch` | Rebuilds on every change |
 | `npm run typecheck` | Checks types |
 | `npm test` | Runs the unit tests |
@@ -107,28 +174,17 @@ Retries on 429 and 503 repeat the same request; they are not a fallback.
 | `npm run icons` | Exports the toolbar icons from `assets/icons/icon.svg` |
 | `npm run docs-images` | Renders the README images in `docs/images/` from their SVG files |
 
-On Windows, `npm test` runs Vitest from the upper-case drive path (`D:\`), because Vitest breaks when the drive letter's case differs.
+### Setup problems
 
-## Project structure
+| Problem | Fix |
+|---|---|
+| `npm run build` fails | Check `node --version` is 22 or newer, then run `npm install` again |
+| **Load unpacked** says the manifest is missing | Pick the `dist` folder itself, not the project folder |
+| "Google rejected this key" | Copy the key again from https://aistudio.google.com/apikey, without spaces |
+| **Fill with AI** says the AI is busy | The free tier is briefly overloaded; try again in a minute |
+| Posts show **Couldn't check** | The reason is on the cover; often the daily free quota. It resets the next day |
+| Nothing happens on X or Instagram | Make sure at least one title is saved, the switch is on, and the site is not paused |
 
-| Part | Folder | Job |
-|---|---|---|
-| Popup | `src/popup` | First run, home and title screens |
-| Page guard | `src/content` | Finds posts on X and Instagram, covers them while checking, hides or shows them |
-| Background | `src/background` | Title research and post checks, AI clients, storage repositories, request queue, verdict cache |
-| Domain | `src/domain` | Entities (post, title profile, verdict, …), the hide rule and the questions; no Chrome code |
-| Infra | `src/infra` | Chrome storage, messaging and HTTP |
-| UI kit | `src/ui` | Icons, skeletons and the black theme |
-| Tests | `tests` | Unit tests and the live check |
+## License
 
-## Testing in Chrome
-
-- **By hand:** load `dist` with **Load unpacked** and scroll X and Instagram while logged in.
-- **With the official Chrome DevTools CLI** (`npm i chrome-devtools-mcp@latest -g`): start a visible test browser with `chrome-devtools start --headless=false --categoryExtensions=true --pageIdRouting=true`, then `chrome-devtools install_extension "<path to dist>"`. Use `list_pages`, `take_screenshot` and `list_console_messages` to check results, and `chrome-devtools stop` when done.
-- **Consoles:** the extension's background log is under `chrome://extensions` → Zero Spoiler → **service worker**. Page errors are in the X or Instagram tab's DevTools console. Popup errors: right-click the icon → **Inspect popup**.
-
-## Limits
-
-- X and Instagram change their page layout often. Post detection lives in `src/content/adapters/` and may need updating.
-- Videos are checked by their poster image, not by frames from the video.
-- The free Gemini tier has daily limits. When they run out, posts show **Couldn't check** until the next day.
+Released under the [MIT License](LICENSE).
