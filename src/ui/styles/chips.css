@@ -1,0 +1,43 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font: 500 13px/18px var(--font-text);
+}
+
+.chip-danger {
+  color: var(--color-danger);
+  border-color: #4A1F1F;
+  background: #1A0C0C;
+}
+
+.chip-warning {
+  color: var(--color-warning);
+  border-color: #4A3712;
+  background: #1A1307;
+}
+
+.badge {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+}
+
+.badge-ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
